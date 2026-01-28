@@ -7,6 +7,7 @@ import (
 type Config struct {
 	Port            int
 	MetricsPath     string
+	MetricsPrefix   string
 	Include         []string
 	Exclude         []string
 	CollectInterval int // milliseconds, 0 = every scrape
@@ -17,10 +18,11 @@ type Config struct {
 	excludeSet map[string]struct{}
 }
 
-func New(port int, metricsPath string, include, exclude string, collectInterval int, enablePortLabel, enableDeviceInfo bool) *Config {
+func New(port int, metricsPath, metricsPrefix string, include, exclude string, collectInterval int, enablePortLabel, enableDeviceInfo bool) *Config {
 	c := &Config{
 		Port:            port,
 		MetricsPath:     metricsPath,
+		MetricsPrefix:   metricsPrefix,
 		CollectInterval: collectInterval,
 		EnablePortLabel: enablePortLabel,
 		EnableDeviceInfo: enableDeviceInfo,

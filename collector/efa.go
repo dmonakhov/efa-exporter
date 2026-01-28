@@ -10,11 +10,12 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 )
 
-const namespace = "efa"
+const defaultNamespace = "efa"
 
 type EFACollector struct {
-	config *config.Config
-	reader *sysfs.Reader
+	config    *config.Config
+	reader    *sysfs.Reader
+	namespace string
 
 	mu              sync.Mutex
 	lastCollectTime time.Time
@@ -25,19 +26,31 @@ type EFACollector struct {
 
 func NewEFACollector(cfg *config.Config, reader *sysfs.Reader) *EFACollector {
 	c := &EFACollector{
-		config: cfg,
-		reader: reader,
+		config:    cfg,
+		reader:    reader,
+		namespace: defaultNamespace,
+	}
+
+	if cfg.MetricsPrefix != "" {
+		c.namespace = cfg.MetricsPrefix
 	}
 
 	if cfg.EnableDeviceInfo {
 		c.deviceInfo = prometheus.NewDesc(
-			prometheus.BuildFQName(namespace, "", "device_info"),
+			c.metricName("device_info"),
 			"EFA device information",
 			[]string{"device", "fw_ver"}, nil,
 		)
 	}
 
 	return c
+}
+
+func (c *EFACollector) metricName(name string) string {
+	if c.config.MetricsPrefix != "" {
+		return c.namespace + name
+	}
+	return prometheus.BuildFQName(c.namespace, "hw", name)
 }
 
 func (c *EFACollector) Describe(ch chan<- *prometheus.Desc) {
@@ -87,7 +100,7 @@ func (c *EFACollector) Collect(ch chan<- prometheus.Metric) {
 			desc, ok := seenCounters[counterName]
 			if !ok {
 				desc = prometheus.NewDesc(
-					prometheus.BuildFQName(namespace, "hw", counterName),
+					c.metricName(counterName),
 					"EFA hardware counter: "+counterName,
 					labelNames, nil,
 				)

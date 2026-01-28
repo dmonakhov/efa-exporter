@@ -28,6 +28,10 @@ func main() {
 			Default("/metrics").
 			Envar("EFA_EXPORTER_METRICS_PATH").
 			String()
+		metricsPrefix = kingpin.Flag("metrics-prefix", "Prefix for metric names (e.g. node_amazonefa_ for drop-in replacement)").
+			Default("").
+			Envar("EFA_EXPORTER_METRICS_PREFIX").
+			String()
 		include = kingpin.Flag("include", "Comma-separated counter names to include (empty = all)").
 			Default("").
 			Envar("EFA_EXPORTER_INCLUDE").
@@ -54,7 +58,7 @@ func main() {
 	kingpin.HelpFlag.Short('h')
 	kingpin.Parse()
 
-	cfg := config.New(*port, *metricsPath, *include, *exclude, *collectInterval, *enablePortLabel, *enableDeviceInfo)
+	cfg := config.New(*port, *metricsPath, *metricsPrefix, *include, *exclude, *collectInterval, *enablePortLabel, *enableDeviceInfo)
 
 	slog.Info("Starting EFA exporter",
 		"version", version,

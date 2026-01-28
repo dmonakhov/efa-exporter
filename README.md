@@ -60,19 +60,23 @@ docker run -v /sys:/sys:ro -p 9101:9101 efa-exporter
 
 # Faster collection (every 10s)
 ./efa-exporter --collect-interval=10000
+
+# Drop-in replacement for AWS efa-node-exporter (same metric names)
+./efa-exporter --metrics-prefix=node_amazonefa_
 ```
 
 ## Configuration
 
-| Flag                   | Env Var                     | Default    | Description                                       |
-|------------------------|-----------------------------|------------|---------------------------------------------------|
-| `--port`               | `EFA_EXPORTER_PORT`         | `9101`     | HTTP listen port                                  |
-| `--metrics-path`       | `EFA_EXPORTER_METRICS_PATH` | `/metrics` | Metrics endpoint                                  |
-| `--include`            | `EFA_EXPORTER_INCLUDE`      | `""`       | Comma-separated counters to include (empty = all) |
-| `--exclude`            | `EFA_EXPORTER_EXCLUDE`      | `""`       | Comma-separated counters to exclude               |
-| `--collect-interval`   | `EFA_EXPORTER_INTERVAL`     | `30000`    | Interval between collections in ms                |
-| `--enable-port-label`  | `EFA_EXPORTER_PORT_LABEL`   | `false`    | Add port label to metrics                         |
-| `--enable-device-info` | `EFA_EXPORTER_DEVICE_INFO`  | `false`    | Export efa_device_info metric                     |
+| Flag                   | Env Var                        | Default    | Description                                       |
+|------------------------|--------------------------------|------------|---------------------------------------------------|
+| `--port`               | `EFA_EXPORTER_PORT`            | `9101`     | HTTP listen port                                  |
+| `--metrics-path`       | `EFA_EXPORTER_METRICS_PATH`    | `/metrics` | Metrics endpoint                                  |
+| `--metrics-prefix`     | `EFA_EXPORTER_METRICS_PREFIX`  | `""`       | Prefix for metric names (for drop-in replacement) |
+| `--include`            | `EFA_EXPORTER_INCLUDE`         | `""`       | Comma-separated counters to include (empty = all) |
+| `--exclude`            | `EFA_EXPORTER_EXCLUDE`         | `""`       | Comma-separated counters to exclude               |
+| `--collect-interval`   | `EFA_EXPORTER_INTERVAL`        | `30000`    | Interval between collections in ms                |
+| `--enable-port-label`  | `EFA_EXPORTER_PORT_LABEL`      | `false`    | Add port label to metrics                         |
+| `--enable-device-info` | `EFA_EXPORTER_DEVICE_INFO`     | `false`    | Export efa_device_info metric                     |
 
 ## Metrics
 
