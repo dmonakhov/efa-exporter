@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: efa-exporter
+  labels:
+    app.kubernetes.io/name: efa-exporter
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: efa-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: efa-exporter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9101"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: efa-exporter
+        image: efa-exporter:latest
+        ports:
+        - name: metrics
+          containerPort: 9101
+        env:
+        - name: EFA_EXPORTER_PORT
+          value: "9101"
+        # Optional: filter counters
+        # - name: EFA_EXPORTER_INCLUDE
+        #   value: "tx_bytes,rx_bytes,tx_pkts,rx_pkts,retrans_pkts,retrans_bytes"
+        # - name: EFA_EXPORTER_EXCLUDE
+        #   value: "lifespan"
+        volumeMounts:
+        - name: sysfs
+          mountPath: /sys
+          readOnly: true
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 65534
+      volumes:
+      - name: sysfs
+        hostPath:
+          path: /sys
+      tolerations:
+      - operator: Exists
+      nodeSelector:
+        # Only deploy on nodes with EFA devices
+        node.kubernetes.io/instance-type: p5.48xlarge
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: efa-exporter
+  labels:
+    app.kubernetes.io/name: efa-exporter
+spec:
+  selector:
+    app.kubernetes.io/name: efa-exporter
+  ports:
+  - name: metrics
+    port: 9101
+    targetPort: 9101

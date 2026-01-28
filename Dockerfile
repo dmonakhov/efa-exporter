@@ -1,0 +1,13 @@
+FROM golang:1.21-alpine AS builder
+
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /efa-exporter ./cmd/efa-exporter
+
+FROM scratch
+COPY --from=builder /efa-exporter /efa-exporter
+EXPOSE 9101
+ENTRYPOINT ["/efa-exporter"]
