@@ -41,7 +41,8 @@ func (r *Reader) ReadDevices() ([]Device, error) {
 
 	var devices []Device
 	for _, entry := range entries {
-		if !entry.IsDir() {
+		// Entries in /sys/class/infiniband/ are symlinks, not directories
+		if !entry.IsDir() && entry.Type()&os.ModeSymlink == 0 {
 			continue
 		}
 		deviceName := entry.Name()
