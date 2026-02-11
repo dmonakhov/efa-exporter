@@ -11,23 +11,25 @@ type Config struct {
 	Include         []string
 	Exclude         []string
 	CollectInterval int // milliseconds, 0 = every scrape
-	EnablePortLabel bool
+	EnablePortLabel  bool
 	EnableDeviceInfo bool
+	Debug            bool
 
 	includeSet map[string]struct{}
 	excludeSet map[string]struct{}
 }
 
-func New(port int, metricsPath, metricsPrefix string, include, exclude string, collectInterval int, enablePortLabel, enableDeviceInfo bool) *Config {
+func New(port int, metricsPath, metricsPrefix string, include, exclude string, collectInterval int, enablePortLabel, enableDeviceInfo, debug bool) *Config {
 	c := &Config{
-		Port:            port,
-		MetricsPath:     metricsPath,
-		MetricsPrefix:   metricsPrefix,
-		CollectInterval: collectInterval,
-		EnablePortLabel: enablePortLabel,
+		Port:             port,
+		MetricsPath:      metricsPath,
+		MetricsPrefix:    metricsPrefix,
+		CollectInterval:  collectInterval,
+		EnablePortLabel:  enablePortLabel,
 		EnableDeviceInfo: enableDeviceInfo,
-		includeSet:      make(map[string]struct{}),
-		excludeSet:      make(map[string]struct{}),
+		Debug:            debug,
+		includeSet:       make(map[string]struct{}),
+		excludeSet:       make(map[string]struct{}),
 	}
 
 	if include != "" {

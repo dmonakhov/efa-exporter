@@ -52,13 +52,21 @@ func main() {
 			Default("false").
 			Envar("EFA_EXPORTER_DEVICE_INFO").
 			Bool()
+		debug = kingpin.Flag("debug", "Enable debug logging").
+			Default("false").
+			Envar("EFA_EXPORTER_DEBUG").
+			Bool()
 	)
 
 	kingpin.Version(version)
 	kingpin.HelpFlag.Short('h')
 	kingpin.Parse()
 
-	cfg := config.New(*port, *metricsPath, *metricsPrefix, *include, *exclude, *collectInterval, *enablePortLabel, *enableDeviceInfo)
+	cfg := config.New(*port, *metricsPath, *metricsPrefix, *include, *exclude, *collectInterval, *enablePortLabel, *enableDeviceInfo, *debug)
+
+	if cfg.Debug {
+		slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	}
 
 	slog.Info("Starting EFA exporter",
 		"version", version,
@@ -75,6 +83,33 @@ func main() {
 	}
 
 	reader := sysfs.NewReader()
+
+	// Probe devices at startup to give early feedback
+	devices, err := reader.ReadDevices()
+	if err != nil {
+		slog.Error("Failed to read sysfs", "path", "/sys/class/infiniband", "error", err)
+	} else if len(devices) == 0 {
+		slog.Warn("No EFA devices found at /sys/class/infiniband")
+	} else {
+		slog.Info("Discovered EFA devices", "count", len(devices))
+		for _, d := range devices {
+			counters := make([]string, 0, len(d.Counters))
+			for name := range d.Counters {
+				counters = append(counters, name)
+			}
+			slog.Info("Device",
+				"name", d.Name,
+				"port", d.Port,
+				"fw_ver", d.FwVersion,
+				"counters", len(d.Counters),
+			)
+			slog.Debug("Device counters",
+				"name", d.Name,
+				"counters", counters,
+			)
+		}
+	}
+
 	efaCollector := collector.NewEFACollector(cfg, reader)
 
 	registry := prometheus.NewRegistry()

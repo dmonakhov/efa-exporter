@@ -67,6 +67,8 @@ func (c *EFACollector) Collect(ch chan<- prometheus.Metric) {
 		return
 	}
 
+	slog.Debug("Collect called", "devices", len(devices))
+
 	labelNames := []string{"device"}
 	if c.config.EnablePortLabel {
 		labelNames = append(labelNames, "port")
@@ -74,6 +76,7 @@ func (c *EFACollector) Collect(ch chan<- prometheus.Metric) {
 
 	// Track which counters we've seen for dynamic desc creation
 	seenCounters := make(map[string]*prometheus.Desc)
+	exported := 0
 
 	for _, device := range devices {
 		labelValues := []string{device.Name}
@@ -113,8 +116,11 @@ func (c *EFACollector) Collect(ch chan<- prometheus.Metric) {
 				float64(value),
 				labelValues...,
 			)
+			exported++
 		}
 	}
+
+	slog.Debug("Collect done", "devices", len(devices), "metrics_exported", exported)
 }
 
 func (c *EFACollector) getDevices() ([]sysfs.Device, error) {

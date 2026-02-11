@@ -3,7 +3,7 @@ package config
 import "testing"
 
 func TestShouldExportAll(t *testing.T) {
-	cfg := New(9101, "/metrics", "", "", "", 0, false, false)
+	cfg := New(9101, "/metrics", "", "", "", 0, false, false, false)
 
 	// Empty include list should export all
 	if !cfg.ShouldExport("tx_bytes") {
@@ -15,7 +15,7 @@ func TestShouldExportAll(t *testing.T) {
 }
 
 func TestShouldExportIncludeOnly(t *testing.T) {
-	cfg := New(9101, "/metrics", "", "tx_bytes,rx_bytes", "", 0, false, false)
+	cfg := New(9101, "/metrics", "", "tx_bytes,rx_bytes", "", 0, false, false, false)
 
 	if !cfg.ShouldExport("tx_bytes") {
 		t.Error("expected tx_bytes to be exported")
@@ -29,7 +29,7 @@ func TestShouldExportIncludeOnly(t *testing.T) {
 }
 
 func TestShouldExportExclude(t *testing.T) {
-	cfg := New(9101, "/metrics", "", "", "lifespan", 0, false, false)
+	cfg := New(9101, "/metrics", "", "", "lifespan", 0, false, false, false)
 
 	if !cfg.ShouldExport("tx_bytes") {
 		t.Error("expected tx_bytes to be exported")
@@ -41,7 +41,7 @@ func TestShouldExportExclude(t *testing.T) {
 
 func TestShouldExportIncludeAndExclude(t *testing.T) {
 	// Include tx_bytes,rx_bytes,lifespan but exclude lifespan
-	cfg := New(9101, "/metrics", "", "tx_bytes,rx_bytes,lifespan", "lifespan", 0, false, false)
+	cfg := New(9101, "/metrics", "", "tx_bytes,rx_bytes,lifespan", "lifespan", 0, false, false, false)
 
 	if !cfg.ShouldExport("tx_bytes") {
 		t.Error("expected tx_bytes to be exported")
@@ -59,7 +59,7 @@ func TestShouldExportIncludeAndExclude(t *testing.T) {
 }
 
 func TestIncludeWithSpaces(t *testing.T) {
-	cfg := New(9101, "/metrics", "", " tx_bytes , rx_bytes ", "", 0, false, false)
+	cfg := New(9101, "/metrics", "", " tx_bytes , rx_bytes ", "", 0, false, false, false)
 
 	if len(cfg.Include) != 2 {
 		t.Errorf("expected 2 items in include list, got %d", len(cfg.Include))
