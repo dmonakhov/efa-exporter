@@ -91,21 +91,20 @@ func main() {
 	} else if len(devices) == 0 {
 		slog.Warn("No EFA devices found at /sys/class/infiniband")
 	} else {
-		slog.Info("Discovered EFA devices", "count", len(devices))
+		// Count unique counter names across all devices
+		counterSet := make(map[string]struct{})
 		for _, d := range devices {
-			counters := make([]string, 0, len(d.Counters))
 			for name := range d.Counters {
-				counters = append(counters, name)
+				counterSet[name] = struct{}{}
 			}
-			slog.Info("Device",
+		}
+		slog.Info("Discovered EFA devices", "devices", len(devices), "counters", len(counterSet))
+		for _, d := range devices {
+			slog.Debug("Device",
 				"name", d.Name,
 				"port", d.Port,
 				"fw_ver", d.FwVersion,
 				"counters", len(d.Counters),
-			)
-			slog.Debug("Device counters",
-				"name", d.Name,
-				"counters", counters,
 			)
 		}
 	}
